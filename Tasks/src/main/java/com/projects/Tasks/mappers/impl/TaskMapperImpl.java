@@ -1,6 +1,6 @@
 package com.projects.Tasks.mappers.impl;
 
-import com.projects.Tasks.domain.dto.taskDto;
+import com.projects.Tasks.domain.dto.TaskDto;
 import com.projects.Tasks.domain.entities.Task;
 import com.projects.Tasks.mappers.TaskMapper;
 import org.springframework.stereotype.Component;
@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 public class TaskMapperImpl implements TaskMapper {
 
     @Override
-    public Task fromDto(taskDto dto) {
+    public Task fromDto(TaskDto dto) {
       return new Task(
               dto.id(),
               dto.title(),
@@ -25,8 +25,8 @@ public class TaskMapperImpl implements TaskMapper {
     }
 
     @Override
-    public taskDto toDto(Task task) {
-return new taskDto(
+    public TaskDto toDto(Task task) {
+return new TaskDto(
         task.getId(),
         task.getTitle(),
         task.getDescription(),

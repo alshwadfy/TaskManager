@@ -1,12 +1,11 @@
 package com.projects.Tasks.Controller;
 
-import com.projects.Tasks.domain.dto.taskListDto;
+import com.projects.Tasks.domain.dto.TaskListDto;
 import com.projects.Tasks.domain.entities.TaskList;
 import com.projects.Tasks.services.TaskListService;
 import com.projects.Tasks.mappers.TaskListMapper;
 import org.springframework.web.bind.annotation.*;
 
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -23,7 +22,7 @@ public class TaskListController {
     }
 
     @GetMapping
-    public List<taskListDto> getTaskLists() {
+    public List<TaskListDto> getTaskLists() {
        return taskListService.listTaskList()
                 .stream()
                 .map(taskListMapper::toDto)
@@ -32,22 +31,23 @@ public class TaskListController {
 
     }
     @PostMapping
-    public taskListDto addTaskList(@RequestBody taskListDto taskListDto) {
+    public TaskListDto addTaskList(@RequestBody TaskListDto taskListDto ,@RequestBody UUID userId) {
         TaskList created = taskListService.CreateTaskList(
                  taskListMapper.fromDto(taskListDto)
+                ,userId
         );
         return taskListMapper.toDto(created);
 
     }
     @GetMapping(path = "/{task_list_id}")
-    public Optional<taskListDto> getTaskListById(@PathVariable("task_list_id") UUID taskListId) {
+    public Optional<TaskListDto> getTaskListById(@PathVariable("task_list_id") UUID taskListId) {
         return taskListService.getTaskListById(taskListId).map(taskListMapper::toDto);
 
     }
     @PutMapping(path = "/{task_list_id}")
-    public taskListDto updateTaskList(
+    public TaskListDto updateTaskList(
             @PathVariable("task_list_id")UUID uuid,
-            @RequestBody taskListDto taskListDto
+            @RequestBody TaskListDto taskListDto
     ){
        TaskList updatedTaskList = taskListService.updateTaskList(
                 uuid,

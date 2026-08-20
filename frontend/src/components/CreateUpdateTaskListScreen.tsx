@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Button, Input, Textarea, Spacer, Card } from "@nextui-org/react";
+import { Button, Input, Textarea, Card } from "@nextui-org/react";
 import { ArrowLeft } from "lucide-react";
 import { useAppContext } from "../AppProvider";
 import { useNavigate, useParams } from "react-router-dom";
@@ -7,31 +7,19 @@ import axios from "axios";
 
 const CreateUpdateTaskListScreen: React.FC = () => {
   const { state, api } = useAppContext();
-
   const { listId } = useParams();
-
   const [isUpdate, setIsUpdate] = useState(false);
   const [error, setError] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("" as string | undefined);
-
-  // Get a handle on the router
   const navigate = useNavigate();
 
-  const findTaskList = (taskListId: string) => {
-    const filteredTaskLists = state.taskLists.filter(
-      (tl) => taskListId == tl.id
-    );
-    if (filteredTaskLists.length === 1) {
-      return filteredTaskLists[0];
-    }
-    return null;
-  };
+  const findTaskList = (taskListId: string) =>
+    state.taskLists.items.find((tl) => taskListId === tl.id) ?? null;
 
   const populateTaskList = (taskListId: string) => {
     const taskList = findTaskList(taskListId);
-    if (null != taskList) {
-      console.log("FOUND TASK LIST");
+    if (taskList) {
       setTitle(taskList.title);
       setDescription(taskList.description);
       setIsUpdate(true);
@@ -39,39 +27,35 @@ const CreateUpdateTaskListScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if (null != listId) {
-      console.log(`ID is ${listId}`);
-      if (null == state.taskLists) {
-        console.log("Fetching task lists");
-        api.fetchTaskLists().then(() => populateTaskList(listId));
-      } else {
-        populateTaskList(listId);
-      }
+    if (!listId) return;
+    const existing = findTaskList(listId);
+    if (existing) {
+      populateTaskList(listId);
+      return;
     }
-  }, [listId]);
+    api.getTaskList(listId);
+  }, [listId, state.taskLists.items]);
 
   const createUpdateTaskList = async () => {
     try {
-      if (isUpdate && null != listId) {
+      if (isUpdate && listId) {
         await api.updateTaskList(listId, {
           id: listId,
-          title: title,
-          description: description,
+          title,
+          description,
           count: undefined,
           progress: undefined,
           tasks: undefined,
         });
       } else {
         await api.createTaskList({
-          title: title,
-          description: description,
+          title,
+          description,
           count: undefined,
           progress: undefined,
           tasks: undefined,
         });
       }
-
-      // Success navigate to home
       navigate("/");
     } catch (err) {
       if (axios.isAxiosError(err)) {
@@ -82,41 +66,43 @@ const CreateUpdateTaskListScreen: React.FC = () => {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-  };
-
   return (
-    <div className="p-4 max-w-md mx-auto">
-      <div className="flex items-center space-x-4 mb-6">
-        <Button onClick={() => navigate("/")}>
-          <ArrowLeft size={20} />
+    <div className="mx-auto max-w-xl">
+      <div className="mb-6 flex items-center gap-3">
+        <Button isIconOnly variant="flat" onPress={() => navigate("/")}>
+          <ArrowLeft size={18} />
         </Button>
-        <h1 className="text-2xl font-bold">
-          {isUpdate ? "Update Task List" : "Create Task List"}
+        <h1 className="text-2xl font-semibold">
+          {isUpdate ? "Update list" : "New list"}
         </h1>
       </div>
-      {error.length > 0 && <Card>{error}</Card>}
-      <form onSubmit={handleSubmit}>
+      {error && (
+        <Card className="mb-4 border border-red-500/30 bg-red-500/10 p-4 text-red-300">
+          {error}
+        </Card>
+      )}
+      <form
+        className="space-y-4 rounded-2xl border border-white/10 bg-white/5 p-6"
+        onSubmit={(e) => {
+          e.preventDefault();
+          createUpdateTaskList();
+        }}
+      >
         <Input
           label="Title"
-          placeholder="Enter task list title"
+          placeholder="Weekend errands"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          required
-          fullWidth
+          isRequired
         />
-        <Spacer y={1} />
         <Textarea
           label="Description"
-          placeholder="Enter task list description (optional)"
+          placeholder="Optional details"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          fullWidth
         />
-        <Spacer y={1} />
-        <Button type="submit" color="primary" onClick={createUpdateTaskList}>
-          {isUpdate ? "Update Task List" : "Create Task List"}
+        <Button type="submit" color="primary" className="h-11 w-full font-medium">
+          {isUpdate ? "Save changes" : "Create list"}
         </Button>
       </form>
     </div>

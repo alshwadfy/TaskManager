@@ -8,38 +8,53 @@ import java.util.Objects;
 import java.util.UUID;
 
 @Entity
-@Table(name ="task_list")
+@Table(name = "task_list")
 public class TaskList {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name="id", nullable = false, updatable = false)
-    private UUID Id;
+    @Column(name = "id", nullable = false, updatable = false)
+    private UUID id;
 
-    @Column(name = "title",nullable = false)
+    @Column(name = "title", nullable = false)
     private String title;
 
     @Column(name = "description")
     private String description;
 
-    @Column(name ="created", nullable = false)
+    @Column(name = "created", nullable = false)
     private LocalDateTime created;
 
-    @Column(name ="updated", nullable = false)
+    @Column(name = "updated", nullable = false)
     private LocalDateTime updated;
 
-    @OneToMany(mappedBy = "taskList",cascade = {CascadeType.REMOVE,CascadeType.PERSIST})
+    @OneToMany(mappedBy = "taskList", cascade = {CascadeType.REMOVE, CascadeType.PERSIST})
     private List<Task> tasks;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private User user;
 
     public TaskList() {
     }
 
+    public TaskList(UUID id, String title, String description, List<Task> tasks,
+                    LocalDateTime created, LocalDateTime updated, User user) {
+        this.id = id;
+        this.title = title;
+        this.description = description;
+        this.tasks = tasks;
+        this.created = created;
+        this.updated = updated;
+        this.user = user;
+    }
+
     public UUID getId() {
-        return Id;
+        return id;
     }
 
     public void setId(UUID id) {
-        Id = id;
+        this.id = id;
     }
 
     public String getTitle() {
@@ -82,31 +97,34 @@ public class TaskList {
         this.tasks = tasks;
     }
 
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         TaskList taskList = (TaskList) o;
-        return Objects.equals(Id, taskList.Id) && Objects.equals(title, taskList.title) && Objects.equals(description, taskList.description) && Objects.equals(created, taskList.created) && Objects.equals(updated, taskList.updated) && Objects.equals(tasks, taskList.tasks);
+        return Objects.equals(id, taskList.id) && Objects.equals(title, taskList.title)
+                && Objects.equals(description, taskList.description)
+                && Objects.equals(created, taskList.created)
+                && Objects.equals(updated, taskList.updated)
+                && Objects.equals(tasks, taskList.tasks);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(Id, title, description, created, updated, tasks);
-    }
-
-    public TaskList(UUID id, String title, String description, List<Task> tasks, LocalDateTime created, LocalDateTime updated) {
-        Id = id;
-        this.title = title;
-        this.description = description;
-        this.tasks = tasks;
-        this.created = created;
-        this.updated = updated;
+        return Objects.hash(id, title, description, created, updated, tasks);
     }
 
     @Override
     public String toString() {
         return "TaskList{" +
-                "Id=" + Id +
+                "id=" + id +
                 ", title='" + title + '\'' +
                 ", description='" + description + '\'' +
                 ", created=" + created +
