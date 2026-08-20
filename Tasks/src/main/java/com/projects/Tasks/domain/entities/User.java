@@ -19,7 +19,8 @@ public class User {
     private String email;
     @Column(name = "password",nullable = false)
     private String password;
-
+    @Column(name = "username",nullable = false, unique = true)
+    private String username;
 
     @OneToMany(mappedBy = "user")
     private List<TaskList> taskLists;
@@ -27,11 +28,20 @@ public class User {
     public User() {}
 
 
-    public User(UUID userId, String email, String password, List<TaskList> taskLists) {
+    public User(UUID userId, String username,String email, String password, List<TaskList> taskLists) {
         this.userId = userId;
+        this.username=username;
         this.email = email;
         this.password = password;
         this.taskLists = taskLists;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
     }
 
     public UUID getUserId() {

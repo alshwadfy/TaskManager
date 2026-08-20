@@ -1,17 +1,18 @@
 package com.projects.Tasks.services.impl;
 
+import com.projects.Tasks.domain.dto.RegisterRequest;
 import com.projects.Tasks.domain.dto.TaskListDto;
-import com.projects.Tasks.domain.dto.UserDto;
-import com.projects.Tasks.domain.entities.TaskList;
+
 import com.projects.Tasks.domain.entities.User;
 import com.projects.Tasks.mappers.TaskListMapper;
-import com.projects.Tasks.mappers.UserMapper;
 import com.projects.Tasks.repositories.TaskListRepo;
 import com.projects.Tasks.repositories.UserRepo;
-import com.projects.Tasks.services.TaskListService;
-import com.projects.Tasks.services.TaskService;
+
+import com.projects.Tasks.security.JwtService;
 import com.projects.Tasks.services.UserService;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
 
 import java.util.List;
 import java.util.UUID;
@@ -19,34 +20,37 @@ import java.util.stream.Collectors;
 
 @Service
 public class UserServiceImpl implements UserService {
-    private final UserService userService;
     private final TaskListRepo taskListRepo;
     private final UserRepo userRepo;
     private final TaskListMapper taskListMapper;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
-    public UserServiceImpl(UserService userService, TaskListRepo taskListRepo, UserRepo userRepo, TaskListMapper taskListMapper
-            ) {
-        this.userService = userService;
+    public UserServiceImpl(TaskListRepo taskListRepo, UserRepo userRepo, TaskListMapper taskListMapper, PasswordEncoder passwordEncoder, JwtService jwtService
+    ) {
+
         this.taskListRepo = taskListRepo;
         this.userRepo = userRepo;
         this.taskListMapper = taskListMapper;
 
+        this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
-
-    @Override
-    public List<TaskListDto> getTaskListsByUser(UUID userId) {
-        if(userId==null){
-            throw new IllegalArgumentException("userId is null");
-        }
-        userRepo.findById(userId).orElseThrow(()->new IllegalArgumentException("userId "+userId+" not found"));
-
-return taskListRepo.findByUserId(userId).stream().map(taskListMapper::toDto).toList();
-
-    }
 
     @Override
     public List<TaskListDto> getTaskListsByUserId(UUID userId) {
+        if (userId == null) {
+            throw new IllegalArgumentException("userId cannot be null");
+        }
+        userRepo.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("user not found"));
+
+        return taskListRepo.findByUserUserId(userId)
+                    .stream()
+                    .map(taskListMapper::toDto)
+                    .toList();
+
 
     }
 
@@ -59,5 +63,46 @@ return taskListRepo.findByUserId(userId).stream().map(taskListMapper::toDto).toL
         return userRepo.findById(userId).orElseThrow(()->new IllegalArgumentException("userId "+userId+" not found"));
 
 
+    }
+
+
+
+
+    @Override
+    public User createUser(RegisterRequest registerRequest) {
+        if (null == registerRequest.username() || registerRequest.username().isBlank()) {
+            throw new IllegalArgumentException("username is required");
+        }
+        if (null == registerRequest.email() || registerRequest.email().isEmpty()) {
+            throw new IllegalArgumentException("email is required");
+        }
+        if (null == registerRequest.password() || registerRequest.password().isEmpty()) {
+            throw new IllegalArgumentException("password is required");
+        }
+        if (userRepo.existsByEmail(registerRequest.email())) {
+            throw new IllegalArgumentException("email already registered");
+        }
+        if(userRepo.existsByEmail(registerRequest.username())){
+            throw new IllegalArgumentException("username already registered");
+        }
+        String hashed = passwordEncoder.encode(registerRequest.password());
+        User user = new User(null, registerRequest.username(), registerRequest.email(), hashed, null);
+        return userRepo.save(user);
+    }
+
+
+    @Override
+    public User login(String email, String password) {
+        User user = userRepo.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("invalid email or password"));
+        if (!passwordEncoder.matches(password, user.getPassword())) {
+            throw new IllegalArgumentException("invalid email or password");
+        }
+        return user;
+    }
+
+    @Override
+    public void deleteAllUser() {
+        userRepo.deleteAll();
     }
 }

@@ -10,6 +10,6 @@ import java.util.UUID;
 
 @Repository
 public interface TaskListRepo extends JpaRepository<TaskList, UUID> {
-    List<TaskList> findByUserId(UUID uuid);
+    List<TaskList> findByUserUserId(UUID userId);
 
 }

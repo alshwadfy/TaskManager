@@ -24,23 +24,23 @@ interface AppState {
 }
 
 type Action =
-  | { type: "FETCH_TASKLISTS"; payload: PageState<TaskList> }
-  | { type: "GET_TASKLIST"; payload: TaskList }
-  | { type: "CREATE_TASKLIST"; payload: TaskList }
-  | { type: "UPDATE_TASKLIST"; payload: TaskList }
-  | { type: "DELETE_TASKLIST"; payload: string }
-  | {
-      type: "FETCH_TASKS";
-      payload: { taskListId: string; page: PageState<Task> };
-    }
-  | { type: "CREATE_TASK"; payload: { taskListId: string; task: Task } }
-  | { type: "GET_TASK"; payload: { taskListId: string; task: Task } }
-  | {
-      type: "UPDATE_TASK";
-      payload: { taskListId: string; taskId: string; task: Task };
-    }
-  | { type: "DELETE_TASK"; payload: { taskListId: string; taskId: string } }
-  | { type: "RESET" };
+    | { type: "FETCH_TASKLISTS"; payload: PageState<TaskList> }
+    | { type: "GET_TASKLIST"; payload: TaskList }
+    | { type: "CREATE_TASKLIST"; payload: TaskList }
+    | { type: "UPDATE_TASKLIST"; payload: TaskList }
+    | { type: "DELETE_TASKLIST"; payload: string }
+    | {
+  type: "FETCH_TASKS";
+  payload: { taskListId: string; page: PageState<Task> };
+}
+    | { type: "CREATE_TASK"; payload: { taskListId: string; task: Task } }
+    | { type: "GET_TASK"; payload: { taskListId: string; task: Task } }
+    | {
+  type: "UPDATE_TASK";
+  payload: { taskListId: string; taskId: string; task: Task };
+}
+    | { type: "DELETE_TASK"; payload: { taskListId: string; taskId: string } }
+    | { type: "RESET" };
 
 const FETCH_TASKLISTS = "FETCH_TASKLISTS";
 const GET_TASKLIST = "GET_TASKLIST";
@@ -64,10 +64,10 @@ const reducer = (state: AppState, action: Action): AppState => {
         taskLists: {
           ...state.taskLists,
           items: state.taskLists.items.some((wl) => wl.id === action.payload.id)
-            ? state.taskLists.items.map((wl) =>
-                wl.id === action.payload.id ? action.payload : wl
+              ? state.taskLists.items.map((wl) =>
+                  wl.id === action.payload.id ? action.payload : wl
               )
-            : [...state.taskLists.items, action.payload],
+              : [...state.taskLists.items, action.payload],
         },
       };
     case CREATE_TASKLIST:
@@ -85,7 +85,7 @@ const reducer = (state: AppState, action: Action): AppState => {
         taskLists: {
           ...state.taskLists,
           items: state.taskLists.items.map((wl) =>
-            wl.id === action.payload.id ? action.payload : wl
+              wl.id === action.payload.id ? action.payload : wl
           ),
         },
       };
@@ -113,28 +113,28 @@ const reducer = (state: AppState, action: Action): AppState => {
           ...state.tasks,
           [action.payload.taskListId]: {
             ...(state.tasks[action.payload.taskListId] ||
-              emptyPage<Task>(DEFAULT_TASK_PAGE_SIZE)),
+                emptyPage<Task>(DEFAULT_TASK_PAGE_SIZE)),
             items: [
               ...(state.tasks[action.payload.taskListId]?.items || []),
               action.payload.task,
             ],
             totalElements:
-              (state.tasks[action.payload.taskListId]?.totalElements || 0) + 1,
+                (state.tasks[action.payload.taskListId]?.totalElements || 0) + 1,
           },
         },
       };
     case GET_TASK: {
       const existing =
-        state.tasks[action.payload.taskListId] ||
-        emptyPage<Task>(DEFAULT_TASK_PAGE_SIZE);
+          state.tasks[action.payload.taskListId] ||
+          emptyPage<Task>(DEFAULT_TASK_PAGE_SIZE);
       const taskExists = existing.items.some(
-        (task) => task.id === action.payload.task.id
+          (task) => task.id === action.payload.task.id
       );
       const updatedItems = taskExists
-        ? existing.items.map((task) =>
-            task.id === action.payload.task.id ? action.payload.task : task
+          ? existing.items.map((task) =>
+              task.id === action.payload.task.id ? action.payload.task : task
           )
-        : [...existing.items, action.payload.task];
+          : [...existing.items, action.payload.task];
 
       return {
         ...state,
@@ -154,7 +154,7 @@ const reducer = (state: AppState, action: Action): AppState => {
           [action.payload.taskListId]: {
             ...existing,
             items: existing.items.map((task) =>
-              task.id === action.payload.taskId ? action.payload.task : task
+                task.id === action.payload.taskId ? action.payload.task : task
             ),
           },
         },
@@ -170,7 +170,7 @@ const reducer = (state: AppState, action: Action): AppState => {
           [action.payload.taskListId]: {
             ...existing,
             items: existing.items.filter(
-              (task) => task.id !== action.payload.taskId
+                (task) => task.id !== action.payload.taskId
             ),
             totalElements: Math.max(0, existing.totalElements - 1),
           },
@@ -198,19 +198,19 @@ interface AppContextType {
     updateTaskList: (id: string, taskList: TaskList) => Promise<void>;
     deleteTaskList: (id: string) => Promise<void>;
     fetchTasks: (
-      taskListId: string,
-      page?: number,
-      size?: number
+        taskListId: string,
+        page?: number,
+        size?: number
     ) => Promise<void>;
     createTask: (
-      taskListId: string,
-      task: Omit<Task, "id" | "taskListId">
+        taskListId: string,
+        task: Omit<Task, "id" | "taskListId">
     ) => Promise<void>;
     getTask: (taskListId: string, taskId: string) => Promise<void>;
     updateTask: (
-      taskListId: string,
-      taskId: string,
-      task: Task
+        taskListId: string,
+        taskId: string,
+        task: Task
     ) => Promise<void>;
     deleteTask: (taskListId: string, taskId: string) => Promise<void>;
   };
@@ -218,13 +218,19 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
-const jsonHeaders = {
-  headers: { "Content-Type": "application/json" },
+const authHeaders = () => {
+  const token = localStorage.getItem("taskflow.token");
+  return {
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  };
 };
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
-  children,
-}) => {
+                                                                       children,
+                                                                     }) => {
   const { user } = useAuth();
   const [state, dispatch] = useReducer(reducer, initialState);
 
@@ -242,101 +248,101 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
   }, [user]);
 
   const api: AppContextType["api"] = useMemo(
-    () => ({
-      fetchTaskLists: async (page = 0, size = DEFAULT_PAGE_SIZE) => {
-        const userId = requireUserId();
-        const response = await axios.get<SpringPage<TaskList> | TaskList[]>(
-          "/api/task-lists",
-          { ...jsonHeaders, params: { userId, page, size } }
-        );
-        dispatch({
-          type: FETCH_TASKLISTS,
-          payload: parsePage(response.data, size),
-        });
-      },
-      getTaskList: async (id: string) => {
-        const response = await axios.get<TaskList>(
-          `/api/task-lists/${id}`,
-          jsonHeaders
-        );
-        dispatch({ type: GET_TASKLIST, payload: response.data });
-      },
-      createTaskList: async (taskList) => {
-        const userId = requireUserId();
-        const response = await axios.post<TaskList>(
-          "/api/task-lists",
-          taskList,
-          { ...jsonHeaders, params: { userId } }
-        );
-        dispatch({ type: CREATE_TASKLIST, payload: response.data });
-      },
-      getTask: async (taskListId: string, taskId: string) => {
-        const response = await axios.get<Task>(
-          `/api/task-lists/${taskListId}/tasks/${taskId}`,
-          jsonHeaders
-        );
-        dispatch({
-          type: GET_TASK,
-          payload: { taskListId, task: response.data },
-        });
-      },
-      updateTaskList: async (id, taskList) => {
-        const response = await axios.put<TaskList>(
-          `/api/task-lists/${id}`,
-          taskList,
-          jsonHeaders
-        );
-        dispatch({ type: UPDATE_TASKLIST, payload: response.data });
-      },
-      deleteTaskList: async (id) => {
-        await axios.delete(`/api/task-lists/${id}`, jsonHeaders);
-        dispatch({ type: DELETE_TASKLIST, payload: id });
-      },
-      fetchTasks: async (
-        taskListId,
-        page = 0,
-        size = DEFAULT_TASK_PAGE_SIZE
-      ) => {
-        const response = await axios.get<SpringPage<Task> | Task[]>(
-          `/api/task-lists/${taskListId}/tasks`,
-          { ...jsonHeaders, params: { page, size } }
-        );
-        dispatch({
-          type: FETCH_TASKS,
-          payload: { taskListId, page: parsePage(response.data, size) },
-        });
-      },
-      createTask: async (taskListId, task) => {
-        const response = await axios.post<Task>(
-          `/api/task-lists/${taskListId}/tasks`,
-          task,
-          jsonHeaders
-        );
-        dispatch({
-          type: CREATE_TASK,
-          payload: { taskListId, task: response.data },
-        });
-      },
-      updateTask: async (taskListId, taskId, task) => {
-        const response = await axios.put<Task>(
-          `/api/task-lists/${taskListId}/tasks/${taskId}`,
-          task,
-          jsonHeaders
-        );
-        dispatch({
-          type: UPDATE_TASK,
-          payload: { taskListId, taskId, task: response.data },
-        });
-      },
-      deleteTask: async (taskListId, taskId) => {
-        await axios.delete(
-          `/api/task-lists/${taskListId}/tasks/${taskId}`,
-          jsonHeaders
-        );
-        dispatch({ type: DELETE_TASK, payload: { taskListId, taskId } });
-      },
-    }),
-    [user]
+      () => ({
+        fetchTaskLists: async (page = 0, size = DEFAULT_PAGE_SIZE) => {
+          const userId = requireUserId();
+          const response = await axios.get<SpringPage<TaskList> | TaskList[]>(
+              "/api/task-lists",
+              { ...authHeaders(), params: { userId, page, size } }
+          );
+          dispatch({
+            type: FETCH_TASKLISTS,
+            payload: parsePage(response.data, size),
+          });
+        },
+        getTaskList: async (id: string) => {
+          const response = await axios.get<TaskList>(
+              `/api/task-lists/${id}`,
+              authHeaders()
+          );
+          dispatch({ type: GET_TASKLIST, payload: response.data });
+        },
+        createTaskList: async (taskList) => {
+          const userId = requireUserId();
+          const response = await axios.post<TaskList>(
+              "/api/task-lists",
+              taskList,
+              { ...authHeaders(), params: { userId } }
+          );
+          dispatch({ type: CREATE_TASKLIST, payload: response.data });
+        },
+        getTask: async (taskListId: string, taskId: string) => {
+          const response = await axios.get<Task>(
+              `/api/task-lists/${taskListId}/tasks/${taskId}`,
+              authHeaders()
+          );
+          dispatch({
+            type: GET_TASK,
+            payload: { taskListId, task: response.data },
+          });
+        },
+        updateTaskList: async (id, taskList) => {
+          const response = await axios.put<TaskList>(
+              `/api/task-lists/${id}`,
+              taskList,
+              authHeaders()
+          );
+          dispatch({ type: UPDATE_TASKLIST, payload: response.data });
+        },
+        deleteTaskList: async (id) => {
+          await axios.delete(`/api/task-lists/${id}`, authHeaders());
+          dispatch({ type: DELETE_TASKLIST, payload: id });
+        },
+        fetchTasks: async (
+            taskListId,
+            page = 0,
+            size = DEFAULT_TASK_PAGE_SIZE
+        ) => {
+          const response = await axios.get<SpringPage<Task> | Task[]>(
+              `/api/task-lists/${taskListId}/tasks`,
+              { ...authHeaders(), params: { page, size } }
+          );
+          dispatch({
+            type: FETCH_TASKS,
+            payload: { taskListId, page: parsePage(response.data, size) },
+          });
+        },
+        createTask: async (taskListId, task) => {
+          const response = await axios.post<Task>(
+              `/api/task-lists/${taskListId}/tasks`,
+              task,
+              authHeaders()
+          );
+          dispatch({
+            type: CREATE_TASK,
+            payload: { taskListId, task: response.data },
+          });
+        },
+        updateTask: async (taskListId, taskId, task) => {
+          const response = await axios.put<Task>(
+              `/api/task-lists/${taskListId}/tasks/${taskId}`,
+              task,
+              authHeaders()
+          );
+          dispatch({
+            type: UPDATE_TASK,
+            payload: { taskListId, taskId, task: response.data },
+          });
+        },
+        deleteTask: async (taskListId, taskId) => {
+          await axios.delete(
+              `/api/task-lists/${taskListId}/tasks/${taskId}`,
+              authHeaders()
+          );
+          dispatch({ type: DELETE_TASK, payload: { taskListId, taskId } });
+        },
+      }),
+      [user]
   );
 
   const value = useMemo(() => ({ state, api }), [state, api]);

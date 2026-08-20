@@ -3,11 +3,12 @@ import axios from "axios";
 import User from "../domain/User";
 
 const STORAGE_KEY = "taskflow.user";
+const TOKEN_KEY = "taskflow.token";
 
 interface AuthContextType {
   user: User | null;
   login: (email: string, password: string) => Promise<void>;
-  register: (name: string, email: string, password: string) => Promise<void>;
+  register: (username: string, email: string, password: string) => Promise<void>;
   logout: () => void;
 }
 
@@ -44,41 +45,48 @@ function normalizeUser(data: unknown): User {
 }
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
-  children,
-}) => {
+                                                                        children,
+                                                                      }) => {
   const [user, setUser] = useState<User | null>(() => readStoredUser());
 
-  const persist = (next: User | null) => {
+  const persist = (next: User | null, token?: string) => {
     setUser(next);
     if (next) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      if (token) {
+        localStorage.setItem(TOKEN_KEY, token);
+      }
     } else {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(TOKEN_KEY);
     }
   };
 
   const api = useMemo<AuthContextType>(
-    () => ({
-      user,
-      login: async (email, password) => {
-        const response = await axios.post(
-          "/api/auth/login",
-          { email, password },
-          jsonHeaders
-        );
-        persist(normalizeUser(response.data));
-      },
-      register: async (name, email, password) => {
-        const response = await axios.post(
-          "/api/auth/register",
-          { name, email, password },
-          jsonHeaders
-        );
-        persist(normalizeUser(response.data));
-      },
-      logout: () => persist(null),
-    }),
-    [user]
+      () => ({
+        user,
+        login: async (email, password) => {
+          const response = await axios.post(
+              "/api/auth/login",
+              { email, password },
+              jsonHeaders
+          );
+          const token = (response.data as Record<string, unknown>).token as
+              | string
+              | undefined;
+          persist(normalizeUser(response.data), token);
+        },
+        register: async (username, email, password) => {
+          const response = await axios.post(
+              "/api/auth/register",
+              { username, email, password },
+              jsonHeaders
+          );
+          persist(normalizeUser(response.data));
+        },
+        logout: () => persist(null),
+      }),
+      [user]
   );
 
   return <AuthContext.Provider value={api}>{children}</AuthContext.Provider>;

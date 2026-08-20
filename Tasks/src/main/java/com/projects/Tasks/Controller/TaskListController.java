@@ -2,17 +2,18 @@ package com.projects.Tasks.Controller;
 
 import com.projects.Tasks.domain.dto.TaskListDto;
 import com.projects.Tasks.domain.entities.TaskList;
-import com.projects.Tasks.services.TaskListService;
 import com.projects.Tasks.mappers.TaskListMapper;
+import com.projects.Tasks.services.TaskListService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @RestController
 @RequestMapping(path = "api/task-lists")
 public class TaskListController {
+
     private final TaskListService taskListService;
     private final TaskListMapper taskListMapper;
 
@@ -22,46 +23,45 @@ public class TaskListController {
     }
 
     @GetMapping
-    public List<TaskListDto> getTaskLists() {
-       return taskListService.listTaskList()
+    public List<TaskListDto> getTaskLists(@RequestParam UUID userId) {
+        return taskListService.findByUserId(userId)
                 .stream()
                 .map(taskListMapper::toDto)
                 .toList();
-
-
     }
+
     @PostMapping
-    public TaskListDto addTaskList(@RequestBody TaskListDto taskListDto ,@RequestBody UUID userId) {
-        TaskList created = taskListService.CreateTaskList(
-                 taskListMapper.fromDto(taskListDto)
-                ,userId
+    public TaskListDto addTaskList(@RequestBody TaskListDto taskListDto, @RequestParam UUID userId) {
+        TaskList created = taskListService.createTaskList(
+                taskListMapper.fromDto(taskListDto),
+                userId
         );
         return taskListMapper.toDto(created);
-
     }
+
     @GetMapping(path = "/{task_list_id}")
-    public Optional<TaskListDto> getTaskListById(@PathVariable("task_list_id") UUID taskListId) {
-        return taskListService.getTaskListById(taskListId).map(taskListMapper::toDto);
-
+    public ResponseEntity<TaskListDto> getTaskListById(@PathVariable("task_list_id") UUID taskListId) {
+        return taskListService.getTaskListById(taskListId)
+                .map(taskListMapper::toDto)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
+
     @PutMapping(path = "/{task_list_id}")
     public TaskListDto updateTaskList(
-            @PathVariable("task_list_id")UUID uuid,
+            @PathVariable("task_list_id") UUID taskListId,
             @RequestBody TaskListDto taskListDto
-    ){
-       TaskList updatedTaskList = taskListService.updateTaskList(
-                uuid,
+    ) {
+        TaskList updatedTaskList = taskListService.updateTaskList(
+                taskListId,
                 taskListMapper.fromDto(taskListDto)
-
         );
         return taskListMapper.toDto(updatedTaskList);
-
-
     }
 
-    @DeleteMapping(path = "/{task_lis_id}")
-    public void deleteTaskList(@PathVariable("task_lis_id") UUID taskListId) {
+    @DeleteMapping(path = "/{task_list_id}")
+    public ResponseEntity<Void> deleteTaskList(@PathVariable("task_list_id") UUID taskListId) {
         taskListService.deleteTaskList(taskListId);
-
+        return ResponseEntity.noContent().build();
     }
 }

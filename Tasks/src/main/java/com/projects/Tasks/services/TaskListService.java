@@ -8,7 +8,9 @@ import java.util.UUID;
 
 public interface TaskListService {
     List<TaskList> listTaskList();
-    TaskList CreateTaskList(TaskList taskList,UUID userId);
+    TaskList createTaskList(TaskList taskList,UUID userId);
+    Optional<TaskList> getTaskListById(UUID id);
     TaskList updateTaskList(UUID taskListid, TaskList taskList);
     void deleteTaskList(UUID id);
+   List<TaskList> findByUserId(UUID userId);
 }
