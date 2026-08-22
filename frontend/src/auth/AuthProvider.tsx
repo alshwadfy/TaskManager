@@ -77,12 +77,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
           persist(normalizeUser(response.data), token);
         },
         register: async (username, email, password) => {
-          const response = await axios.post(
+          // Step 1: Create the account. Backend returns UserDto — NO token.
+          await axios.post(
               "/api/auth/register",
               { username, email, password },
               jsonHeaders
           );
-          persist(normalizeUser(response.data));
+          // Step 2: Auto-login to get a JWT token so the user is fully authenticated.
+          // Register does not return a token (see idea_background.md §6.1 / §9).
+          const loginResponse = await axios.post(
+              "/api/auth/login",
+              { email, password },
+              jsonHeaders
+          );
+          const token = (loginResponse.data as Record<string, unknown>).token as
+              | string
+              | undefined;
+          persist(normalizeUser(loginResponse.data), token);
         },
         logout: () => persist(null),
       }),

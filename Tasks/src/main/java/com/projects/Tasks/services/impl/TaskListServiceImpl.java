@@ -5,7 +5,7 @@ import com.projects.Tasks.repositories.TaskListRepo;
 import com.projects.Tasks.services.TaskListService;
 import com.projects.Tasks.services.UserService;
 import org.springframework.stereotype.Service;
-
+import com.projects.Tasks.exceptions.ResourceNotFoundException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -58,7 +58,7 @@ public class TaskListServiceImpl implements TaskListService {
     @Override
     public TaskList updateTaskList(UUID taskListId, TaskList taskList) {
         TaskList oldTaskList = taskListRepo.findById(taskListId)
-                .orElseThrow(() -> new IllegalArgumentException("TaskList id not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("TaskList id not found"));
 
         if (null == taskList.getTitle() || taskList.getTitle().isBlank()) {
             throw new IllegalArgumentException("TaskList title MUST exist");

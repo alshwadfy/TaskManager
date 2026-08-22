@@ -10,7 +10,7 @@ import com.projects.Tasks.services.TaskListService;
 import com.projects.Tasks.services.TaskService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import com.projects.Tasks.exceptions.ResourceNotFoundException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -44,7 +44,7 @@ public class TasksServiceimpl implements TaskService {
         TaskStatus status = TaskStatus.OPEN;
 
       TaskList taskList= taskListRepo.findById(taskListId)
-                .orElseThrow(() -> new IllegalArgumentException("Task id not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Task id not found"));
                 Task newTask = new Task(
                             null,
                         task.getTitle(),
@@ -72,8 +72,8 @@ public class TasksServiceimpl implements TaskService {
     @Transactional
     @Override
     public Task UpdateTask(UUID taskListId,UUID taskID,Task task) {
-        taskListRepo.findById(taskListId).orElseThrow(() -> new IllegalArgumentException("Task id not found"));
-        Task oldTask=taskRepo.findById(taskID).orElseThrow(() -> new IllegalArgumentException("Task not found"));
+        taskListRepo.findById(taskListId).orElseThrow(() -> new ResourceNotFoundException("Task id not found"));
+        Task oldTask=taskRepo.findById(taskID).orElseThrow(() -> new ResourceNotFoundException("Task not found"));
 
 
         if(null == task.getDueDate()) {

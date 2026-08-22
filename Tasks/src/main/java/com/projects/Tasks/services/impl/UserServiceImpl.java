@@ -8,6 +8,7 @@ import com.projects.Tasks.mappers.TaskListMapper;
 import com.projects.Tasks.repositories.TaskListRepo;
 import com.projects.Tasks.repositories.UserRepo;
 
+import com.projects.Tasks.exceptions.ResourceNotFoundException;
 import com.projects.Tasks.security.JwtService;
 import com.projects.Tasks.services.UserService;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -44,7 +45,7 @@ public class UserServiceImpl implements UserService {
             throw new IllegalArgumentException("userId cannot be null");
         }
         userRepo.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("user not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("user not found"));
 
         return taskListRepo.findByUserUserId(userId)
                     .stream()
@@ -60,7 +61,7 @@ public class UserServiceImpl implements UserService {
             throw new IllegalArgumentException("userId is null");
 
         }
-        return userRepo.findById(userId).orElseThrow(()->new IllegalArgumentException("userId "+userId+" not found"));
+        return userRepo.findById(userId).orElseThrow(()->new ResourceNotFoundException("userId "+userId+" not found"));
 
 
     }
@@ -82,7 +83,7 @@ public class UserServiceImpl implements UserService {
         if (userRepo.existsByEmail(registerRequest.email())) {
             throw new IllegalArgumentException("email already registered");
         }
-        if(userRepo.existsByEmail(registerRequest.username())){
+        if(userRepo.existsByUsername(registerRequest.username())){
             throw new IllegalArgumentException("username already registered");
         }
         String hashed = passwordEncoder.encode(registerRequest.password());
