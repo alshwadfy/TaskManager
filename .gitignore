@@ -1,0 +1,47 @@
+# Documentation / Internal Project Notes
+instructions.md
+idea_background.md
+
+# Environment Variables & Secrets
+.env
+.env.*
+!.env.example
+*.env
+application-local.properties
+application-secret.properties
+application-dev.properties
+
+# Database & Storage
+*.db
+*.sqlite
+*.sql
+
+# Logs
+*.log
+logs/
+
+# IDE / Editor Files
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+.project
+.classpath
+.settings/
+
+# Maven & Build Artifacts (Backend)
+Tasks/target/
+Tasks/.mvn/wrapper/maven-wrapper.jar
+Tasks/HELP.md
+
+# Node / Frontend Build Artifacts
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local
+frontend/.env.*.local
+
+# Operating System
+.DS_Store
+Thumbs.db
