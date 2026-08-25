@@ -1,6 +1,7 @@
 # Documentation / Internal Project Notes
 instructions.md
 idea_background.md
+mockmvc_guide.md
 
 # Environment Variables & Secrets
 .env
