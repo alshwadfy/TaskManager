@@ -195,32 +195,32 @@ public class UserServiceImplTest {
         List<TaskList> taskLists = new ArrayList<>();
         taskLists.add(new TaskList(UUID.randomUUID(),"ezz","description",null,null,null,null));
         when(userRepo.findById(uuid)).thenReturn(Optional.of(new User(uuid,"ezz","ezz@gmail.com","Hpassword",null)));
-        when(taskListRepo.findByUserUserId(uuid)).thenReturn(taskLists);
-        List<TaskListDto> result = userService.getTaskListsByUserId(uuid);
+        when(taskListRepo.findByUserUserId(eq(uuid), any(org.springframework.data.domain.Pageable.class))).thenReturn(new org.springframework.data.domain.PageImpl<>(taskLists));
+        org.springframework.data.domain.Page<TaskListDto> result = userService.getTaskListsByUserId(uuid, org.springframework.data.domain.PageRequest.of(0, 10));
         assertNotNull(result);
-        assertEquals(1, result.size());
+        assertEquals(1, result.getTotalElements());
         verify(userRepo,times(1)).findById(uuid);
-        verify(taskListRepo,times(1)).findByUserUserId(uuid);
+        verify(taskListRepo,times(1)).findByUserUserId(eq(uuid), any(org.springframework.data.domain.Pageable.class));
     }
 
     @Test
     public void getTaskListsByUserId_Failed_WhenUserIdIsNull(){
         UUID uuid = null;
         Exception exception = assertThrows(IllegalArgumentException.class,
-            () -> userService.getTaskListsByUserId(uuid));
+            () -> userService.getTaskListsByUserId(uuid, org.springframework.data.domain.PageRequest.of(0, 10)));
         assertEquals("userId cannot be null", exception.getMessage());
         verify(userRepo,never()).findById(uuid);
-        verify(taskListRepo,never()).findByUserUserId(uuid);
+        verify(taskListRepo,never()).findByUserUserId(any(), any());
     }
     @Test
     public void getTaskListsByUserId_Failed_WhenUserNotFound(){
         UUID uuid = UUID.randomUUID();
         when(userRepo.findById(uuid)).thenReturn(Optional.empty());
         Exception exception = assertThrows(ResourceNotFoundException.class,
-            () -> userService.getTaskListsByUserId(uuid));
+            () -> userService.getTaskListsByUserId(uuid, org.springframework.data.domain.PageRequest.of(0, 10)));
         assertEquals("user not found", exception.getMessage());
         verify(userRepo,times(1)).findById(uuid);
-        verify(taskListRepo,never()).findByUserUserId(uuid);
+        verify(taskListRepo,never()).findByUserUserId(any(), any());
     }
     
   

@@ -11,6 +11,9 @@ import com.projects.Tasks.repositories.UserRepo;
 import com.projects.Tasks.exceptions.ResourceNotFoundException;
 import com.projects.Tasks.security.JwtService;
 import com.projects.Tasks.services.UserService;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -26,32 +29,27 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
-    public UserServiceImpl(TaskListRepo taskListRepo, UserRepo userRepo, TaskListMapper taskListMapper, PasswordEncoder passwordEncoder, JwtService jwtService
-    ) {
+    public UserServiceImpl(TaskListRepo taskListRepo, UserRepo userRepo, TaskListMapper taskListMapper, PasswordEncoder passwordEncoder, JwtService jwtService) {
 
         this.taskListRepo = taskListRepo;
         this.userRepo = userRepo;
         this.taskListMapper = taskListMapper;
-
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        
     }
 
 
     @Override
-    public List<TaskListDto> getTaskListsByUserId(UUID userId) {
+    public Page<TaskListDto> getTaskListsByUserId(UUID userId, Pageable pageable) {
         if (userId == null) {
             throw new IllegalArgumentException("userId cannot be null");
         }
         userRepo.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("user not found"));
 
-        return taskListRepo.findByUserUserId(userId)
-                    .stream()
-                    .map(taskListMapper::toDto)
-                    .toList();
-
-
+        return taskListRepo.findByUserUserId(userId, pageable)
+                .map(taskListMapper::toDto);
     }
 
     @Override

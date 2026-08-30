@@ -4,6 +4,9 @@ import com.projects.Tasks.domain.dto.TaskListDto;
 import com.projects.Tasks.domain.entities.TaskList;
 import com.projects.Tasks.mappers.TaskListMapper;
 import com.projects.Tasks.services.TaskListService;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,11 +26,9 @@ public class TaskListController {
     }
 
     @GetMapping
-    public List<TaskListDto> getTaskLists(@RequestParam UUID userId) {
-        return taskListService.findByUserId(userId)
-                .stream()
-                .map(taskListMapper::toDto)
-                .toList();
+    public Page<TaskListDto> getTaskLists(@RequestParam UUID userId, Pageable pageable) {
+        return taskListService.findByUserId(userId, pageable)
+                .map(taskListMapper::toDto);
     }
 
     @PostMapping

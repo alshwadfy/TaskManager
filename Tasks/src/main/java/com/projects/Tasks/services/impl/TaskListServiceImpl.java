@@ -10,6 +10,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 @Service
 public class TaskListServiceImpl implements TaskListService {
@@ -78,10 +80,10 @@ public class TaskListServiceImpl implements TaskListService {
     }
 
     @Override
-    public List<TaskList> findByUserId(UUID userId) {
+    public Page<TaskList> findByUserId(UUID userId, Pageable pageable) {
         if (userId == null) {
             throw new IllegalArgumentException("userId is required");
         }
-        return taskListRepo.findByUserUserId(userId);
+        return taskListRepo.findByUserUserId(userId, pageable);
     }
 }

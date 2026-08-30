@@ -15,20 +15,21 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 @Service
-public class TasksServiceimpl implements TaskService {
+public class TaskServiceImpl implements TaskService {
     private final TaskRepo taskRepo;
     private final TaskListRepo taskListRepo;
 
-    public TasksServiceimpl(TaskRepo taskRepo, TaskListRepo taskListRepo) {
+    public TaskServiceImpl(TaskRepo taskRepo, TaskListRepo taskListRepo) {
         this.taskRepo = taskRepo;
         this.taskListRepo = taskListRepo;
     }
     @Override
-    public List<Task> listTasks(UUID listTaskId) {
-        return taskRepo.findByTaskListId(listTaskId);
-
-
+    public Page<Task> listTasks(UUID listTaskId ,Pageable pageable) {
+        return taskRepo.findByTaskListId(listTaskId,pageable);
     }
 
     @Override

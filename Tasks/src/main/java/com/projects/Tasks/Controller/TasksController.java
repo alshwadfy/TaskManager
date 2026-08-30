@@ -4,6 +4,10 @@ import com.projects.Tasks.domain.dto.TaskDto;
 import com.projects.Tasks.domain.entities.Task;
 import com.projects.Tasks.mappers.TaskMapper;
 import com.projects.Tasks.services.TaskService;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -16,18 +20,15 @@ public class TasksController {
     private final TaskService taskService;
     private final TaskMapper taskMapper;
 
-
     public TasksController(TaskService taskService, TaskMapper taskMapper) {
         this.taskService = taskService;
         this.taskMapper = taskMapper;
     }
 
     @GetMapping
-    public List<TaskDto> getTaskList(@PathVariable("task_list_id") UUID task_list_id) {
-    return taskService.listTasks(task_list_id)
-            .stream()
-            .map(taskMapper::toDto)
-            .toList();
+    public Page<TaskDto> getTaskList(@PathVariable("task_list_id") UUID task_list_id, Pageable pageable) {
+        return taskService.listTasks(task_list_id, pageable)
+                .map(taskMapper::toDto);
     }
 
     @PostMapping
@@ -57,10 +58,15 @@ public class TasksController {
         taskService.DeleteTaskWithListId(taskListId,taskId);
     }
 
-    @GetMapping(path = "{task_id}")
-    public Optional<TaskDto> GetTask(
-            @PathVariable("task_list_id")UUID taskListId
-            ,@PathVariable("task_id") UUID taskId){
-        return taskService.findTaskById(taskListId,taskId).map(taskMapper::toDto);
+     @GetMapping(path = "{task_id}")
+    public ResponseEntity<TaskDto> GetTask(
+            @PathVariable("task_list_id") UUID taskListId,
+            @PathVariable("task_id") UUID taskId
+    ) {
+        return taskService.findTaskById(taskListId, taskId)
+                .map(taskMapper::toDto)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
+
 }
