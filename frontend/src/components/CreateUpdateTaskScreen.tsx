@@ -62,10 +62,13 @@ const CreateUpdateTaskScreen: React.FC = () => {
     setStatus(task.status);
   }, [listId, taskId, state.tasks]);
 
-  const createUpdateTask = async () => {
-    try {
-      if (!listId) return;
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const createUpdateTask = async () => {
+    if (isSubmitting || !listId) return;
+
+    setIsSubmitting(true);
+    try {
       if (isUpdate && taskId) {
         await api.updateTask(listId, taskId, {
           id: taskId,
@@ -92,6 +95,8 @@ const CreateUpdateTaskScreen: React.FC = () => {
       } else {
         setError("An unknown error occurred");
       }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 

@@ -8,7 +8,9 @@ import java.util.Objects;
 import java.util.UUID;
 
 @Entity
-@Table(name = "task_list")
+@Table(name = "task_list",uniqueConstraints = {
+        @UniqueConstraint(columnNames = {"user_id", "title"})
+})
 public class TaskList {
 
     @Id

@@ -14,5 +14,6 @@ import java.util.UUID;
 @Repository
 public interface TaskListRepo extends JpaRepository<TaskList, UUID> {
     Page<TaskList> findByUserUserId(UUID userId, Pageable pageable);
+    boolean existsByUserUserIdAndTitle(UUID userId, String title);
 
 }

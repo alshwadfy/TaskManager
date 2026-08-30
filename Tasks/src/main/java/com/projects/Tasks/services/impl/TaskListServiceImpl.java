@@ -40,6 +40,9 @@ public class TaskListServiceImpl implements TaskListService {
         if (null == userId) {
             throw new IllegalArgumentException("userId is required");
         }
+        if (taskListRepo.existsByUserUserIdAndTitle(userId, taskList.getTitle())) {
+            throw new IllegalArgumentException("You already have a task list with this title");
+        }
         LocalDateTime now = LocalDateTime.now();
         return taskListRepo.save(new TaskList(
                 null,

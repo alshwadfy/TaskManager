@@ -29,7 +29,11 @@ export function emptyPage<T>(size: number): PageState<T> {
   };
 }
 
-export function parsePage<T>(data: SpringPage<T> | T[], fallbackSize: number): PageState<T> {
+export function parsePage<T>(data: any, fallbackSize: number): PageState<T> {
+  if (!data) {
+    return emptyPage(fallbackSize);
+  }
+
   if (Array.isArray(data)) {
     return {
       items: data,
@@ -40,11 +44,18 @@ export function parsePage<T>(data: SpringPage<T> | T[], fallbackSize: number): P
     };
   }
 
+  const pageInfo = data.page || data;
+  const items = data.content ?? [];
+  const size = pageInfo.size ?? fallbackSize;
+  const totalElements = pageInfo.totalElements ?? items.length;
+  const calculatedPages = size > 0 ? Math.ceil(totalElements / size) : 1;
+  const totalPages = pageInfo.totalPages ?? Math.max(1, calculatedPages);
+
   return {
-    items: data.content ?? [],
-    page: data.number ?? 0,
-    size: data.size ?? fallbackSize,
-    totalPages: data.totalPages ?? 0,
-    totalElements: data.totalElements ?? 0,
+    items,
+    page: pageInfo.number ?? 0,
+    size,
+    totalPages: Math.max(1, totalPages),
+    totalElements,
   };
 }
