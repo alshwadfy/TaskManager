@@ -10,7 +10,7 @@ A **production-grade RESTful backend** for managing task lists and tasks, built 
 
 | Layer | Technology |
 | :--- | :--- |
-| **Language** | Java 25 |
+| **Language** | Java 21 |
 | **Framework** | Spring Boot 4.1.0 |
 | **Security** | Spring Security 6 + JWT (JJWT 0.12) |
 | **Database** | PostgreSQL 16 |
