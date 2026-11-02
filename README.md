@@ -1,133 +1,137 @@
-# 📋 Task Manager — Full Stack Application
+> [!IMPORTANT]
+> **ARCHIVED REPOSITORY**: This is an older full-stack prototype. The backend has been decoupled, hardened, containerized, and actively maintained at **[alshwadfy/task-manager-api](https://github.com/alshwadfy/task-manager-api)**. Please refer to that repository for the canonical Java 21 / Spring Boot backend and test suite.
 
-A **full-stack task management application** built with Spring Boot backend and a modern frontend.
+# 📋 Task Manager — Full Stack Applicatio n
 
-> JWT-secured REST API + interactive UI — fully containerized and production-ready.
+A **full-stack task management application ** built with Spring Boot backend and a moder n frontend.
+
+> JWT-secured REST API + interac tive UI — fully containerized and productio n-ready.
 
 ---
 
 ## 🧰 Tech Stack
 
-| Layer | Technology |
+| Layer |  Technology |
 | :--- | :--- |
-| **Backend** | Java 21, Spring Boot 4, Spring Security, JWT |
+| **Backend** |  Java 21, Spring Boot 4, Spring Security, JWT  |
 | **Database** | PostgreSQL 16 |
-| **ORM** | Spring Data JPA / Hibernate |
-| **Frontend** | React / Flutter |
-| **Containerization** | Docker + Docker Compose |
-| **API Docs** | Swagger UI |
-| **Testing** | JUnit 5 + Mockito + MockMvc |
+| **ORM**  | Spring Data JPA / Hibernate |
+| **Frontend* * | React / Flutter |
+| **Containerization**  | Docker + Docker Compose |
+| **API Docs** |  Swagger UI |
+| **Testing** | JUnit 5 + Mockit o + MockMvc |
 
 ---
 
 ## 🔗 Repositories
 
-| Part | Link |
+| P art | Link |
 | :--- | :--- |
-| **Backend API** | [task-manager-api](https://github.com/alshwadfy/task-manager-api) |
-| **Full Stack (this repo)** | [TaskManager](https://github.com/alshwadfy/TaskManager) |
+| **Backend API* * | [task-manager-api](https://github.com/als hwadfy/task-manager-api) |
+| **Full Stack (th is repo)** | [TaskManager](https://github.com /alshwadfy/TaskManager) |
 
 ---
 
-## ✨ Features
+## ✨ Featur es
 
-- 🔐 **JWT Authentication** — Register, Login, secure endpoints
-- 👤 **User Isolation** — Each user sees only their own tasks
-- 📄 **Pagination** — Paginated task lists and tasks
-- 🛡️ **Global Exception Handling** — Structured error responses
-- ✅ **32 Automated Tests** — Unit + Integration tests
-- 🐳 **Docker Ready** — Full stack with Docker Compose
-- 📖 **Swagger UI** — Interactive API documentation
+- 🔐 **JWT Authentication** — Registe r, Login, secure endpoints
+- 👤 **User Isol ation** — Each user sees only their own tas ks
+- 📄 **Pagination** — Paginated task l ists and tasks
+- 🛡️ **Global Exception H andling** — Structured error responses
+- � � **32 Automated Tests** — Unit + Integrati on tests
+- 🐳 **Docker Ready** — Full sta ck with Docker Compose
+- 📖 **Swagger UI**  — Interactive API documentation
 
 ---
 
-## 🚀 Quick Start
+## � �� Quick Start
 
 ### Run with Docker Compose
 
-```bash
+ ```bash
 # 1. Clone the repo
-git clone https://github.com/alshwadfy/TaskManager
-cd TaskManager
+git clone https:/ /github.com/alshwadfy/TaskManager
+cd TaskMana ger
 
 # 2. Setup environment variables
-cp .env.example .env
+cp .env .example .env
 
 # 3. Start everything
-docker compose up --build
+docker c ompose up --build
 ```
 
-**Frontend:** `http://localhost:3000`
-**Backend API:** `http://localhost:8080`
-**Swagger UI:** `http://localhost:8080/swagger-ui.html`
+**Frontend:** `http:// localhost:3000`
+**Backend API:** `http://loca lhost:8080`
+**Swagger UI:** `http://localhost :8080/swagger-ui.html`
 
 ---
 
-## 📖 How to Use
+## 📖 How to U se
 
 1. **Register** a new account
-2. **Login** and receive your JWT token
-3. **Create** task lists and tasks
-4. **Manage** your tasks — update, delete, paginate
+2. **Login* * and receive your JWT token
+3. **Create** ta sk lists and tasks
+4. **Manage** your tasks � �� update, delete, paginate
 
 ---
 
-## 🔗 API Endpoints
+## 🔗 API  Endpoints
 
 ### 🔐 Auth
-| Method | Endpoint | Description |
+| Method | Endpoint  | Description |
 | :--- | :--- | :--- |
-| `POST` | `/api/auth/register` | Register new user |
-| `POST` | `/api/auth/login` | Login & get JWT token |
+| `PO ST` | `/api/auth/register` | Register new use r |
+| `POST` | `/api/auth/login` | Login & ge t JWT token |
 
 ### 📁 Task Lists
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/api/task-lists?page=0&size=10` | Get paginated task lists |
-| `POST` | `/api/task-lists` | Create task list |
-| `PUT` | `/api/task-lists/{id}` | Update task list |
-| `DELETE` | `/api/task-lists/{id}` | Delete task list |
+| Method |  Endpoint | Description |
+| :--- | :--- | :-- - |
+| `GET` | `/api/task-lists?page=0&size=10 ` | Get paginated task lists |
+| `POST` | `/a pi/task-lists` | Create task list |
+| `PUT` |  `/api/task-lists/{id}` | Update task list |
+ | `DELETE` | `/api/task-lists/{id}` | Delete  task list |
 
 ### ✅ Tasks
-| Method | Endpoint | Description |
+| Method | Endpoin t | Description |
 | :--- | :--- | :--- |
-| `GET` | `/api/task-lists/{listId}/tasks` | Get paginated tasks |
-| `POST` | `/api/task-lists/{listId}/tasks` | Create task |
-| `PUT` | `/api/task-lists/{listId}/tasks/{taskId}` | Update task |
-| `DELETE` | `/api/task-lists/{listId}/tasks/{taskId}` | Delete task |
+| `G ET` | `/api/task-lists/{listId}/tasks` | Get  paginated tasks |
+| `POST` | `/api/task-lists /{listId}/tasks` | Create task |
+| `PUT` | `/ api/task-lists/{listId}/tasks/{taskId}` | Upd ate task |
+| `DELETE` | `/api/task-lists/{lis tId}/tasks/{taskId}` | Delete task |
 
 ---
 
-## 🗂️ Project Structure
+##  🗂️ Project Structure
 
 ```
 TaskManager/
-├── backend/          ← Spring Boot API
+ ├── backend/          ← Spring Boot A PI
 │   ├── src/
-│   ├── Dockerfile
+│   ├── Docke rfile
 │   └── docker-compose.yml
-└── frontend/         ← UI
-    └── src/
+└� ��─ frontend/         ← UI
+    └──  src/
 ```
 
 ---
 
 ## 🔒 Environment Variables
-
+ 
 ```bash
 POSTGRES_DB=taskmanager
-POSTGRES_USER=postgres
+POSTGRES_USE R=postgres
 POSTGRES_PASSWORD=your_password
-JWT_SECRET=your_jwt_secret
+JW T_SECRET=your_jwt_secret
 ```
 
 ---
 
-## 🧪 Running Tests
+## 🧪 Ru nning Tests
 
 ```bash
 cd backend
 ./mvnw test
-```
+` ``
 
-**32 tests — JUnit 5 + Mockito + MockMvc**
+**32 tests — JUnit 5 + Mockito + MockMv c**
+ 
